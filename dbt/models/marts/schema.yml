@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: fct_food_recalls
+    description: >
+      One row per nonmissing recall number with project-defined reason categories.
+      Missing recall numbers remain available in staging. See docs/reason_categories.md.
+    columns:
+      - name: recall_number
+        data_tests:
+          - not_null
+          - unique
+      - name: event_id
+        data_tests:
+          - not_null
+      - name: report_month
+        data_tests:
+          - not_null
+      - name: reason_category
+        description: First matching keyword rule; not an official FDA classification.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Allergens
+                  - Microbial contamination
+                  - Foreign material
+                  - Chemical contamination
+                  - Processing / storage
+                  - Labeling / packaging
+                  - Other / unclear
+
+  - name: monthly_recall_summary
+    description: >
+      Product recall counts by report month, project reason category, and FDA
+      classification. Includes observed groups only. Does not contain event counts.
+      The latest year and month may be incomplete.
+    columns:
+      - name: report_month
+        description: First day of the FDA report month.
+        data_tests:
+          - not_null
+      - name: reason_category
+        description: Project-defined keyword category inherited from the fact table.
+        data_tests:
+          - not_null
+      - name: classification
+        description: Original FDA recall classification.
+        data_tests:
+          - not_null
+      - name: product_recall_count
+        description: Number of identified product recall records in this group.
+        data_tests:
+          - not_null

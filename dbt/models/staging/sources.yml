@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: food_recalls_raw
+    description: Original openFDA food enforcement records loaded by Python.
+    database: FOOD_RECALL_DB
+    schema: RAW
+    tables:
+      - name: food_recalls
+        description: Full snapshot with one JSON record per row and an extraction timestamp.

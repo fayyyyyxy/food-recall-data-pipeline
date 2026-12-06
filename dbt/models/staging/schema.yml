@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_food_recalls
+    description: >
+      All raw food recall records with typed dates and trimmed text.
+      Empty text becomes null. Missing recall numbers are retained and flagged.
+      Firm location does not describe the distribution of recalled products.
+    columns:
+      - name: recall_number
+        description: Product recall identifier; may be missing in the source.
+      - name: event_id
+        description: Recall event identifier shared by related product recall records.
+        data_tests:
+          - not_null
+      - name: report_date
+        description: FDA report date used for dataset selection and reporting trends.
+        data_tests:
+          - not_null
+      - name: recall_initiation_date
+        description: Date the recalling firm initiated the recall.
+      - name: classification
+        description: FDA recall classification as supplied by the source.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Class I', 'Class II', 'Class III', 'Not Yet Classified']
+      - name: reason_for_recall
+        description: Original reason text, trimmed but not categorized.
+        data_tests:
+          - not_null
+      - name: extracted_at
+        description: UTC timestamp recorded at the start of API extraction.
+        data_tests:
+          - not_null
+      - name: is_missing_recall_number
+        description: True when the source recall number is missing or empty.
+        data_tests:
+          - not_null

@@ -1,0 +1,16 @@
+name: food_recall_dbt
+version: '1.0.0'
+config-version: 2
+
+profile: food_recall_dbt
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+clean-targets:
+  - target
+  - dbt_packages
+
+models:
+  food_recall_dbt:
+    +materialized: table

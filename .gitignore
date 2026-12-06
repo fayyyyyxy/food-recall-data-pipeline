@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Credentials
+.env
+.env.*
+!.env.example
+*.p8
+*.pem
+*.key
+profiles.yml
+.streamlit/secrets.toml
+
+# Downloaded data
+data/
+
+# dbt generated files
+target/
+dbt_packages/
+logs/
+
+# macOS
+.DS_Store
+
+# Local tooling and dbt user preferences
+.agents/
+.user.yml

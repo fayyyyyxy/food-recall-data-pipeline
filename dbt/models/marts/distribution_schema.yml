@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: int_recall_distribution
+    description: One row per identified recall with a conservative distribution group and eligible U.S. state codes. See docs/distribution_rules.md.
+    columns:
+      - name: recall_number
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('fct_food_recalls')
+                field: recall_number
+      - name: distribution_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Reported nationwide', 'Explicit U.S. states', 'Needs review', 'State detail unavailable']
+      - name: state_codes
+        description: Empty for all groups except Explicit U.S. states.
+        data_tests:
+          - not_null
+
+  - name: bridge_recall_states
+    description: One row per recall number and extracted state. Nationwide and review records are excluded. Counts across states are not additive.
+    columns:
+      - name: recall_number
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_recall_distribution')
+                field: recall_number
+      - name: state_code
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY', 'DC']
+
+unit_tests:
+  - name: distribution_wording_priority
+    model: int_recall_distribution
+    given:
+      - input: ref('fct_food_recalls')
+        rows:
+          - {recall_number: 'EXCLUSION', distribution_pattern: 'Distributed nationwide except RI'}
+          - {recall_number: 'NATIONAL', distribution_pattern: 'CO stores and nationwide online'}
+          - {recall_number: 'CANADA', distribution_pattern: 'Canada: AB, BC; United States: CA, NY'}
+          - {recall_number: 'STATES', distribution_pattern: 'Distributed in Illinois and Wisconsin'}
+          - {recall_number: 'CODES', distribution_pattern: 'OH, NJ, NY'}
+          - {recall_number: 'UNKNOWN', distribution_pattern: 'Distribution unknown; retailer has stores nationwide'}
+          - {recall_number: 'DOMESTIC', distribution_pattern: 'Domestic distribution only.'}
+          - {recall_number: 'WORD_IN', distribution_pattern: 'DISTRIBUTED IN STORES'}
+          - {recall_number: 'NO_FOREIGN', distribution_pattern: 'CA. No foreign distribution.'}
+          - {recall_number: 'EMPTY', distribution_pattern: null}
+    expect:
+      rows:
+        - {recall_number: 'EXCLUSION', distribution_group: 'Needs review'}
+        - {recall_number: 'NATIONAL', distribution_group: 'Reported nationwide'}
+        - {recall_number: 'CANADA', distribution_group: 'Needs review'}
+        - {recall_number: 'STATES', distribution_group: 'Explicit U.S. states'}
+        - {recall_number: 'CODES', distribution_group: 'Explicit U.S. states'}
+        - {recall_number: 'UNKNOWN', distribution_group: 'Needs review'}
+        - {recall_number: 'DOMESTIC', distribution_group: 'State detail unavailable'}
+        - {recall_number: 'WORD_IN', distribution_group: 'State detail unavailable'}
+        - {recall_number: 'NO_FOREIGN', distribution_group: 'Explicit U.S. states'}
+        - {recall_number: 'EMPTY', distribution_group: 'State detail unavailable'}
