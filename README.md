@@ -75,7 +75,7 @@ Tests check required fields, unique keys, allowed values, table relationships, m
 - **Dates:** Trends follow the FDA report date. The latest year and month include data available so far.
 - **Reasons:** Keyword rules group similar recall reasons to make them easier to explore. FDA classifications are shown separately. See [reason rules and FDA references](docs/reason_categories.md).
 - **Distribution:** The map uses states named in distribution descriptions. It provides a partial view of reported distribution, with nationwide, uncertain, and unavailable descriptions counted separately. A recall listed in several states counts once in each state, so adding state counts can count the same recall more than once. See [distribution rules](docs/distribution_rules.md).
-- **Scope:** This dashboard explores historical recall patterns. For current safety alerts, refer to FDA's recall notices. Published status values reflect the original reports and remain unchanged after publication, so this project focuses on reporting patterns rather than time to recall resolution.
+- **Scope:** This dashboard explores historical recall patterns. For current safety alerts, refer to FDA’s recall notices.
 
 ## Project files
 
