@@ -9,7 +9,6 @@ import requests
 
 
 URL = "https://api.fda.gov/food/enforcement.json"
-SEARCH = "report_date:[20200101 TO 20261205]"
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_PATH = PROJECT_DIR / "data" / "food_recalls_raw.json"
 
@@ -18,12 +17,14 @@ def main():
     records = []
     skip = 0
     total = None
-    extracted_at = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(timezone.utc)
+    extracted_at = now.isoformat()
+    search = f"report_date:[20200101 TO {now:%Y%m%d}]"
 
     # Download up to 1,000 records per request.
     while total is None or skip < total:
         params = {
-            "search": SEARCH,
+            "search": search,
             "limit": 1000,
             "skip": skip,
             "sort": "report_date:asc",
@@ -58,7 +59,7 @@ def main():
 
     output = {
         "source_url": URL,
-        "search": SEARCH,
+        "search": search,
         "extracted_at_utc": extracted_at,
         "record_count": len(records),
         "meta": data["meta"],

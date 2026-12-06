@@ -1,0 +1,13 @@
+astro
+.git
+.env
+airflow_settings.yaml
+logs/
+.venv
+airflow.db
+airflow.cfg
+.astro/standalone/
+
+# Local code snapshot and secrets: mounted at runtime, never baked into the image.
+include/runtime/
+include/secrets/

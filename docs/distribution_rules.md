@@ -14,7 +14,9 @@ Apply these rules in order; the first match wins:
 | 4 | Explicit U.S. states | Recognizable state names or eligible uppercase state codes |
 | 5 | State detail unavailable | No match; domestic-only or online-only wording is not enough |
 
-“No foreign distribution” and “no international distribution” are removed before checking mixed-country wording. Nationwide descriptions can include foreign distribution, but exclusions and uncertainty take priority.
+- Ignore the phrases “no foreign distribution” and “no international distribution” when checking for foreign locations. They mean the product was not distributed internationally.
+- “Nationwide and Canada” is grouped as **Reported nationwide**.
+- “Nationwide except RI” or “distribution unknown” is grouped as **Needs review**, even if the description also mentions nationwide distribution.
 
 ## State matching
 

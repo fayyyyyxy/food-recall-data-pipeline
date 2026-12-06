@@ -6,7 +6,7 @@ MLDS 430 final project exploring FDA food recall trends, reasons, classification
 
 ## Data and dashboard
 
-The extraction selects records with `report_date` from **January 1, 2020 through December 5, 2026**. The initial snapshot contains 10,496 records; one missing a recall number is retained in staging but excluded from analytics. FDA can revise historical records, so future extractions may differ.
+The extraction selects records with `report_date` from **January 1, 2020 through the current UTC date**. The initial snapshot was extracted on December 5, 2026. The initial snapshot contains 10,496 records; one missing a recall number is retained in staging but excluded from analytics. FDA can revise historical records, so future extractions may differ.
 
 The dashboard includes year/classification/reason filters, product-record and distinct-event counts, monthly trends, reason and classification charts, and a distribution-state map. The record explorer combines keyword search with a state or distribution-group filter, including nationwide records. Choose **All records** to remove the geographic restriction; sidebar filters still apply. Click any table cell to view the full record details.
 
@@ -80,12 +80,10 @@ The app supports Streamlit Cloud secrets under `[snowflake]`; see the placeholde
 dashboard user and its key. Enter real values in Cloud **Advanced settings → Secrets**,
 never in GitHub. The local app still uses `.env` when no Snowflake secrets section exists.
 Deploy from the repository root with entry point `app/streamlit_app.py`; dependencies
-are in `requirements.txt`. Cloud deployment has not yet been verified.
+are in `requirements.txt`. The deployed dashboard is available at [food-recall-patterns.streamlit.app](https://food-recall-patterns.streamlit.app/).
 
-Airflow is not configured. The extraction end date is fixed; ongoing updates will require a dynamic end date.
+Optional local Airflow orchestration is configured in `airflow/`; see the [Airflow setup](airflow/README.md). A manual run completed all three tasks successfully, and the deployed dashboard displayed the new extraction timestamp after Refresh data.
 
 ## Sources
 
-- [openFDA Food Enforcement documentation](https://open.fda.gov/apis/food/enforcement/)
-- [API endpoint](https://api.fda.gov/food/enforcement.json)
-- [openFDA pagination](https://open.fda.gov/apis/paging/)
+- [openFDA Food Enforcement API documentation](https://open.fda.gov/apis/food/enforcement/how-to-use-the-endpoint/)
