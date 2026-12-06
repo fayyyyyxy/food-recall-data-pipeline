@@ -10,6 +10,14 @@ The extraction selects records with `report_date` from **January 1, 2020 through
 
 The dashboard includes year/classification/reason filters, product-record and distinct-event counts, monthly trends, reason and classification charts, and a distribution-state map. The record explorer combines keyword search with a state or distribution-group filter, including nationwide records. Choose **All records** to remove the geographic restriction; sidebar filters still apply. Click any table cell to view the full record details.
 
+**Dashboard overview**
+
+![Food Recall Patterns dashboard with filters, headline metrics, and recall trend](docs/images/dashboard_overview.png)
+
+**Reported distribution by state**
+
+![Reported distribution map with nationwide and uncertain records counted separately](docs/images/dashboard_distribution.png)
+
 ## Setup
 
 Run commands from the repository root. Tested locally with Python 3.14 and Snowflake key-pair authentication. You need a Snowflake account, warehouse, and permission to create the project objects.
