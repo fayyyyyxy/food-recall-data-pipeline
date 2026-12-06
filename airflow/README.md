@@ -1,13 +1,11 @@
 # Local Airflow
 
-Uses the same Astro Runtime version as the class demo in a separate project.
-The DAG runs **extract → load Snowflake → dbt build and tests**, weekly on
-Monday at 9 AM America/Chicago. Catchup is disabled; only one run can be active.
+The pipeline runs **extract → load Snowflake → dbt build and tests** every Monday
+at 9 AM Chicago time. Airflow runs one pipeline at a time and
+uses the latest schedule interval instead of creating a run for every past interval.
 
-Verified: a manual run completed all three tasks successfully in about 56 seconds.
-The deployed dashboard then showed the refreshed extraction timestamp. The
-manual run confirms the pipeline works; future scheduled execution still requires
-the local environment to remain running.
+A manual run completed all three tasks successfully, and the deployed dashboard
+showed the updated extraction time.
 
 ## Start
 
@@ -19,34 +17,35 @@ cd airflow
 astro dev start
 ```
 
-If `astro` is not on your PATH on this Mac, use `/opt/homebrew/bin/astro` instead.
+If your Terminal cannot find `astro`, use `/opt/homebrew/bin/astro` on this Mac.
 
-Open the Airflow URL printed by Astro. Find `food_recall_pipeline`, unpause it,
-and trigger a manual run. Confirm all three tasks succeed. dbt's tests run in
-the final task; a failure makes that task fail.
+Open the Airflow URL printed in Terminal. Find `food_recall_pipeline`, unpause it,
+and trigger a manual run. All three tasks should turn green. The final task
+builds the dbt tables and runs their tests.
 
-`prepare_local.py` copies existing project code and working pipeline credentials
-into ignored folders under `include/`. These are mounted into the containers,
-not copied into the Docker image. Private keys and `.env` are excluded from Git
-and Docker builds. No credentials are written in the DAG. dbt runs in a separate
-virtual environment inside the container to avoid dependency conflicts with Airflow.
+## Local setup
 
-Rerun the helper after editing Python scripts, dbt models, or credentials. Do not
-run the standalone loader/dbt commands concurrently with the Airflow pipeline.
+`prepare_local.py` copies the Python scripts, dbt files, and pipeline credentials
+into local folders under `include/`. Airflow reads these folders inside its
+containers. Credentials stay out of Git and the Docker image. dbt has its own
+Python environment inside the container to keep its packages separate from Airflow.
 
-## Updates and stopping
+Run the helper again after changing scripts, dbt files, or credentials. Let an
+Airflow run finish before running the loader or dbt separately, since both update
+the same Snowflake tables.
 
-Extraction uses the current UTC date and downloads a full snapshot. The loader
-replaces the raw snapshot; dbt rebuilds the analytics tables. The deployed app
-reads those same tables; use its Refresh data button after the DAG succeeds.
-The app does not rerun the pipeline itself.
+## Refresh and stop
 
-Scheduled runs require your Mac awake and Docker/Airflow running. This setup
-is local orchestration, not an always-on cloud scheduler. A failed dbt build
-can leave some analytics tables updated; fix the failure and rerun before
-presenting the dashboard as fully refreshed.
+Each run downloads a full snapshot through the current UTC date, replaces the raw
+Snowflake data, and rebuilds the dbt tables. After a successful run, click
+**Refresh data** in the deployed dashboard to see the latest results.
+
+For scheduled updates, keep your Mac awake with Docker and Airflow running. If a
+task fails, check its logs and rerun after fixing the issue. A failed dbt build
+may update only some tables; a successful rerun brings the tables up to date.
+
+To stop Airflow while keeping its run history, run from this `airflow` folder:
 
 ```bash
-# Run from this airflow folder; preserves local Airflow metadata.
 astro dev stop
 ```

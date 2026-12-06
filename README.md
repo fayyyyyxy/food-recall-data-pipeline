@@ -53,7 +53,7 @@ python -m dotenv -f .env run -- dbt build --project-dir dbt --profiles-dir dbt
 python -m streamlit run app/streamlit_app.py
 ```
 
-The loader replaces `FOOD_RECALL_DB.RAW.FOOD_RECALLS` within a transaction and verifies its row count. Repeated loads do not accumulate snapshots. The app reads Snowflake tables, caches results for ten minutes, and provides a **Refresh data** button. It does not rerun the pipeline.
+The loader replaces `FOOD_RECALL_DB.RAW.FOOD_RECALLS` within a transaction and verifies its row count. Repeated loads do not accumulate snapshots. The app reads Snowflake tables, caches results for ten minutes, and provides a **Refresh data** button.
 
 ## dbt models
 
@@ -65,17 +65,17 @@ All models are materialized as tables in `FOOD_RECALL_DB.ANALYTICS`.
 | `fct_food_recalls` | One row per identified product recall, with keyword-based reason categories |
 | `monthly_recall_summary` | Product recall counts by report month, reason category, and classification |
 | `int_recall_distribution` | Assign a distribution group and extract eligible state mentions |
-| `bridge_recall_states` | One row per eligible recall/state pair |
+| `bridge_recall_states` | One row per eligible recall-state pair |
 
-Tests check required fields, unique keys, accepted values, relationships, count reconciliation, and distribution eligibility. A unit test covers exclusions, nationwide wording, mixed-country lists, and ambiguous abbreviations.
+Tests check required fields, unique keys, allowed values, table relationships, matching row counts, and which records qualify for the map. A unit test uses small examples with expected results to check the distribution rules, including exclusions, nationwide wording, mixed-country lists, and ambiguous abbreviations.
 
 ## Interpretation
 
-- Product recall records and recall events are different; one event can include several products.
-- Trends use **report date**, not initiation date. The latest year and month are incomplete.
-- Reason categories are project-defined heuristics, separate from FDA classifications. See [reason rules and FDA references](docs/reason_categories.md).
-- The map shows explicit distribution-state mentions, not firm locations or complete product coverage. Nationwide, uncertain, and unavailable descriptions are counted separately. A recall can count in several states; do not add state counts to calculate unique recalls. See [distribution rules](docs/distribution_rules.md).
-- This is historical analysis, not a live safety-alert service. Published recall status is not suitable for measuring recall resolution time.
+- **Records and events:** One recall event can include several products. The dashboard shows both product recall records and unique events.
+- **Dates:** Trends follow the FDA report date. The latest year and month include data available so far.
+- **Reasons:** Keyword rules group similar recall reasons to make them easier to explore. FDA classifications are shown separately. See [reason rules and FDA references](docs/reason_categories.md).
+- **Distribution:** The map uses states named in distribution descriptions. It provides a partial view of reported distribution, with nationwide, uncertain, and unavailable descriptions counted separately. A recall listed in several states counts once in each state, so adding state counts can count the same recall more than once. See [distribution rules](docs/distribution_rules.md).
+- **Scope:** This dashboard explores historical recall patterns. For current safety alerts, refer to FDA's recall notices. Published status values reflect the original reports and remain unchanged after publication, so this project focuses on reporting patterns rather than time to recall resolution.
 
 ## Project files
 
@@ -92,6 +92,6 @@ are in `requirements.txt`. The deployed dashboard is available at [food-recall-p
 
 Optional local Airflow orchestration is configured in `airflow/`; see the [Airflow setup](airflow/README.md). A manual run completed all three tasks successfully, and the deployed dashboard displayed the new extraction timestamp after Refresh data.
 
-## Sources
+## Data source
 
 - [openFDA Food Enforcement API documentation](https://open.fda.gov/apis/food/enforcement/how-to-use-the-endpoint/)
